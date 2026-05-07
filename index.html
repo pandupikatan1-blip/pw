@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tugas 06 - Uniqlo LifeWear Store</title>
+    <style>
+        :root {
+            --red: #e60012;
+            --dark: #161616;
+            --text: #2a2a2a;
+            --muted: #6f6f6f;
+            --soft: #f6f6f4;
+            --line: #deded9;
+            --white: #ffffff;
+            --green: #15803d;
+            --blue: #1d4ed8;
+            --paper: #fbfaf7;
+            --warm: #f1eee8;
+            --soft-red: #fff1f2;
+            --shadow-soft: 0 1.2vh 3.8vh rgba(22, 22, 22, 0.08);
+            --shadow-lift: 0 2.2vh 5.6vh rgba(22, 22, 22, 0.13);
+            --border: 0.15%;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: clamp(14px, 2vw, 18px);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background:
+                linear-gradient(180deg, var(--white) 0%, var(--soft) 38%, var(--warm) 100%);
+            line-height: 1.6;
+        }
+
+        button,
+        input,
+        select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            transition:
+                background-color 180ms ease,
+                border-color 180ms ease,
+                color 180ms ease,
+                transform 180ms ease,
+                box-shadow 180ms ease;
+        }
+
+        button:hover {
+            transform: translateY(-3%);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        a:focus-visible {
+            outline: 0.2rem solid rgba(230, 0, 18, 0.35);
+            outline-offset: 0.3rem;
+        }
+
+        .top-banner {
+            width: 100%;
+            padding: 1% 4%;
+            color: var(--white);
+            background: linear-gradient(90deg, var(--dark), var(--red), var(--dark));
+            text-align: center;
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            width: 100%;
+            padding: 1.2% 4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3%;
+            background: rgba(255, 255, 255, 0.98);
+            border-bottom: 0.1rem solid var(--line);
+            box-shadow: 0 1vh 3vh rgba(22, 22, 22, 0.08);
+            backdrop-filter: blur(1.1em);
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: grid;
+            place-items: center;
+            width: 9%;
+            min-width: clamp(3.5rem, 8vw, 6rem);
+            aspect-ratio: 1 / 1;
+            color: var(--white);
+            background: var(--red);
+            font-size: clamp(1rem, 3vw, 1.6rem);
+            font-weight: 900;
+            line-height: 92%;
+            text-align: center;
+            box-shadow: 0 1vh 2.4vh rgba(230, 0, 18, 0.24);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+            border-radius: 0.5%;
+        }
+
+        .brand:hover {
+            transform: translateY(-3%);
+            box-shadow: 0 1.4vh 3vh rgba(230, 0, 18, 0.3);
+        }
+
+        .nav-links {
+            min-width: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4%;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--dark);
+            text-decoration: none;
+            font-size: clamp(0.75rem, 1.5vw, 0.95rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 1.5% 0;
+            border-bottom: 0.25rem solid transparent;
+            transition: color 180ms ease, border-color 180ms ease;
+            letter-spacing: 0.05em;
+        }
+
+        .nav-links a:hover {
+            color: var(--red);
+            border-bottom-color: var(--red);
+        }
+
+        .cart-summary {
+            min-width: 16%;
+            padding: 1.2% 2.5%;
+            border: 0.15rem solid var(--dark);
+            text-align: center;
+            font-weight: 900;
+            background: var(--white);
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            box-shadow: inset 0 0 0 0.2rem rgba(230, 0, 18, 0.18);
+            transition: all 180ms ease;
+            border-radius: 0.3%;
+        }
+
+        .cart-summary:hover {
+            color: var(--white);
+            background: var(--dark);
+            border-color: var(--dark);
+        }
+
+        .page {
+            width: 92%;
+            margin: 0 auto;
+            padding-top: 3%;
+            max-width: 1400px;
+        }
+
+        .hero {
+            width: 100%;
+            min-height: 50vh;
+            max-height: 70vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: var(--white);
+            border: 0.1rem solid var(--line);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            border-radius: 0.5%;
+        }
+
+        .hero-copy {
+            padding: 9% 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2%;
+        }
+
+        .eyebrow {
+            width: fit-content;
+            padding: 1.2% 3%;
+            color: var(--red);
+            border: 0.15rem solid rgba(230, 0, 18, 0.32);
+            background: var(--soft-red);
+            font-size: clamp(0.65rem, 1.2vw, 0.85rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-radius: 0.3%;
+        }
+
+        .hero h1 {
+            margin: 4% 0 3%;
+            font-size: clamp(2rem, 8vw, 5rem);
+            line-height: 92%;
+            letter-spacing: -2%;
+            color: var(--dark);
+            max-width: 90%;
+        }
+
+        .hero p {
+            width: 90%;
+            margin: 0 0 5%;
+            color: var(--muted);
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            line-height: 160%;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            gap: 3%;
+            flex-wrap: wrap;
+            margin-top: 2%;
+        }
+
+        .primary-btn,
+        .secondary-btn {
+            padding: 2% 5%;
+            border: 0.15rem solid var(--dark);
+            font-weight: 900;
+            text-transform: uppercase;
+            background: var(--white);
+            box-shadow: 0 1vh 2.6vh rgba(22, 22, 22, 0.1);
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+            letter-spacing: 0.05em;
+            border-radius: 0.3%;
+            white-space: nowrap;
+        }
+
+        .primary-btn {
+            color: var(--white);
+            background: var(--dark);
+        }
+
+        .primary-btn:hover,
+        .add-btn:hover {
+            background: var(--red);
+            border-color: var(--red);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .secondary-btn:hover,
+        .filter-btn:hover {
+            color: var(--white);
+            background: var(--dark);
+            border-color: var(--dark);
+        }
+
+        .hero-visual {
+            position: relative;
+            padding: 6%;
+            display: grid;
+            grid-template-columns: 48% 48%;
+            gap: 4%;
+            align-items: stretch;
+            background:
+                repeating-linear-gradient(90deg, rgba(22, 22, 22, 0.035) 0 1%, transparent 1% 12%),
+                linear-gradient(90deg, rgba(230, 0, 18, 0.08), transparent 45%),
+                #f1f1ee;
+            overflow: hidden;
+        }
+
+        .look-card {
+            min-height: 100%;
+            padding: 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: var(--white);
+            border: 0.1rem solid var(--line);
+            box-shadow: var(--shadow-soft);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+            border-radius: 0.3%;
+        }
+
+        .look-card:hover {
+            transform: translateY(-2%);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .look-card:nth-child(2) {
+            margin-top: 12%;
+            margin-bottom: -4%;
+        }
+
+        .look-title {
+            margin: 0;
+            color: var(--dark);
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            font-weight: 900;
+        }
+
+        .look-price {
+            margin: 5% 0 0;
+            color: var(--red);
+            font-weight: 900;
+            font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+        }
+
+        .clothes-svg {
+            width: 100%;
+            margin: 8% 0;
+            transition: transform 220ms ease;
+        }
+
+        .look-card:hover .clothes-svg,
+        .product-card:hover .clothes-svg {
+            transform: scale(1.05);
+        }
+
+        .hero-dots {
+            margin-top: 6%;
+            display: flex;
+            gap: 2%;
+            align-items: center;
+        }
+
+        .dot {
+            display: block;
+            width: clamp(3px, 1%, 8px);
+            height: clamp(3px, 1%, 8px);
+            background: var(--line);
+            border-radius: 999%;
+            cursor: pointer;
+            transition: all 200ms ease;
+        }
+
+        .dot:hover {
+            background: rgba(230, 0, 18, 0.5);
+        }
+
+        .dot.active {
+            background: var(--red);
+            transform: scale(1.3);
+        }
+
+        .service-strip {
+            width: 100%;
+            margin: 3% 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 0.1rem solid var(--line);
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            border-radius: 0.3%;
+            overflow: hidden;
+        }
+
+        .service-item {
+            padding: 7%;
+            border-right: 0.1rem solid var(--line);
+            transition: background-color 180ms ease;
+        }
+
+        .service-item:hover {
+            background: var(--paper);
+        }
+
+        .service-item:last-child {
+            border-right: 0;
+        }
+
+        .service-item strong {
+            display: block;
+            margin-bottom: 3%;
+            color: var(--dark);
+            font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+        }
+
+        .service-item span {
+            color: var(--muted);
+            line-height: 150%;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        .category-panel {
+            width: 100%;
+            padding: 2% 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3%;
+            flex-wrap: wrap;
+        }
+
+        .category-panel h2 {
+            margin: 0;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            color: var(--dark);
+            line-height: 110%;
+        }
+
+        .category-panel p {
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            color: var(--muted);
+        }
+
+        .filters {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 2%;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 1.5% 3%;
+            border: 0.15rem solid var(--line);
+            background: var(--white);
+            color: var(--dark);
+            font-weight: 900;
+            white-space: nowrap;
+            box-shadow: 0 0.8vh 2.4vh rgba(22, 22, 22, 0.05);
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            border-radius: 0.3%;
+            transition: all 180ms ease;
+        }
+
+        .filter-btn.active {
+            color: var(--white);
+            background: var(--red);
+            border-color: var(--red);
+        }
+
+        .store-layout {
+            width: 100%;
+            display: flex;
+            align-items: flex-start;
+            gap: 3%;
+            margin-bottom: 4%;
+        }
+
+        .products {
+            width: 69%;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2%;
+            margin-bottom: 3%;
+        }
+
+        .product-card {
+            min-height: 100%;
+            padding: 5%;
+            display: flex;
+            flex-direction: column;
+            gap: 3%;
+            background: var(--white);
+            border: 0.1rem solid var(--line);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-soft);
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+            border-radius: 0.3%;
+        }
+
+        .product-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto 0;
+            height: 1%;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 220ms ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-1.5%);
+            border-color: rgba(230, 0, 18, 0.38);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .product-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .product-visual {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            display: grid;
+            place-items: center;
+            background:
+                linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(230, 230, 224, 0.45)),
+                #eeeeea;
+            border: 0.1rem solid rgba(22, 22, 22, 0.05);
+            transition: background-color 180ms ease;
+            border-radius: 0.5%;
+        }
+
+        .product-card:hover .product-visual {
+            background:
+                linear-gradient(135deg, rgba(255, 241, 242, 0.86), rgba(255, 255, 255, 0.58)),
+                #eeeeea;
+        }
+
+        .product-card h3 {
+            margin: 0;
+            color: var(--dark);
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            font-weight: 900;
+        }
+
+        .product-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 150%;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        .product-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4%;
+            margin-top: auto;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 2% 4%;
+            color: var(--red);
+            border: 0.15rem solid var(--red);
+            background: var(--soft-red);
+            font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            width: fit-content;
+            border-radius: 0.3%;
+            letter-spacing: 0.05em;
+        }
+
+        .price {
+            color: var(--dark);
+            font-weight: 900;
+            font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+        }
+
+        .option-row {
+            display: grid;
+            grid-template-columns: 48% 48%;
+            gap: 4%;
+        }
+
+        .option-row select {
+            width: 100%;
+            padding: 4%;
+            border: 0.1rem solid var(--line);
+            background: var(--white);
+            transition: border-color 180ms ease, box-shadow 180ms ease;
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            border-radius: 0.3%;
+            color: var(--text);
+        }
+
+        .option-row select:hover,
+        .form-row input:hover,
+        .form-row select:hover {
+            border-color: rgba(230, 0, 18, 0.42);
+        }
+
+        .option-row select:focus,
+        .form-row input:focus,
+        .form-row select:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 0 0.35vh rgba(230, 0, 18, 0.11);
+            outline: none;
+        }
+
+        .add-btn {
+            width: 100%;
+            padding: 3.5%;
+            border: 0;
+            color: var(--white);
+            background: var(--dark);
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            border-radius: 0.3%;
+            transition: all 180ms ease;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 15%;
+            width: 28%;
+            display: flex;
+            flex-direction: column;
+            gap: 2%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .panel {
+            width: 100%;
+            padding: 6%;
+            background: var(--white);
+            border: 0.1rem solid var(--line);
+            box-shadow: var(--shadow-soft);
+            border-radius: 0.3%;
+        }
+
+        .panel h2,
+        .panel h3 {
+            margin: 0 0 5%;
+            color: var(--dark);
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-weight: 900;
+        }
+
+        .cart-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3%;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 1%;
+        }
+
+        .cart-empty {
+            margin: 0;
+            color: var(--muted);
+            line-height: 150%;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 4%;
+            align-items: center;
+            padding: 3% 0;
+            border-bottom: 0.1rem solid var(--line);
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-name {
+            margin: 0;
+            color: var(--dark);
+            font-weight: 900;
+            line-height: 130%;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        .cart-small {
+            margin: 2% 0 0;
+            color: var(--muted);
+            font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+        }
+
+        .qty-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2%;
+            background: #f5f5f5;
+            border-radius: 0.3%;
+            padding: 1.5%;
+        }
+
+        .qty-btn,
+        .remove-btn {
+            border: 0.1rem solid var(--line);
+            background: var(--white);
+            font-weight: 900;
+            transition: all 180ms ease;
+            border-radius: 0.2%;
+            font-size: clamp(0.75rem, 1.2vw, 0.9rem);
+        }
+
+        .qty-btn:hover,
+        .remove-btn:hover {
+            color: var(--white);
+            background: var(--red);
+            border-color: var(--red);
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 28px;
+        }
+
+        .remove-btn {
+            padding: 2% 3%;
+            color: var(--red);
+            font-size: clamp(0.7rem, 1.2vw, 0.8rem);
+        }
+
+        .summary-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 3%;
+            margin: 2.5% 0;
+            color: var(--muted);
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+        }
+
+        .summary-total {
+            margin-top: 4%;
+            padding-top: 4%;
+            border-top: 0.1rem solid var(--line);
+            color: var(--dark);
+            font-size: clamp(1rem, 1.8vw, 1.2rem);
+            font-weight: 900;
+        }
+
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5%;
+            margin-bottom: 4%;
+        }
+
+        .form-row label {
+            margin: 0;
+            font-weight: 900;
+            font-size: clamp(0.75rem, 1.5vw, 0.9rem);
+            color: var(--dark);
+        }
+
+        .form-row input,
+        .form-row select {
+            width: 100%;
+            padding: 3.5%;
+            border: 0.1rem solid var(--line);
+            background: var(--white);
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+            border-radius: 0.3%;
+            color: var(--text);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 3.5%;
+            border: 0;
+            color: var(--white);
+            background: var(--red);
+            font-weight: 900;
+            text-transform: uppercase;
+            box-shadow: 0 1.2vh 3.4vh rgba(230, 0, 18, 0.22);
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+            border-radius: 0.3%;
+            transition: all 180ms ease;
+        }
+
+        .checkout-btn:hover {
+            background: var(--dark);
+            box-shadow: var(--shadow-lift);
+        }
+
+        .status {
+            margin: 4% 0 0;
+            padding: 3.5%;
+            color: var(--green);
+            background: #edf7ef;
+            font-weight: 800;
+            line-height: 145%;
+            border-left: 0.4rem solid var(--green);
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+            border-radius: 0.3%;
+        }
+
+        .status.error {
+            color: var(--red);
+            background: #fff0f1;
+            border-left-color: var(--red);
+        }
+
+        .membership {
+            width: 100%;
+            margin: 4% 0;
+            padding: 5%;
+            display: grid;
+            grid-template-columns: 52% 40%;
+            gap: 8%;
+            align-items: center;
+            color: var(--white);
+            background:
+                linear-gradient(135deg, rgba(230, 0, 18, 0.28), transparent 45%),
+                var(--dark);
+            box-shadow: var(--shadow-lift);
+            border-radius: 0.5%;
+            overflow: hidden;
+        }
+
+        .membership h2 {
+            margin: 0 0 3%;
+            font-size: clamp(1.5rem, 4vw, 2.6rem);
+            line-height: 105%;
+            font-weight: 900;
+        }
+
+        .membership p {
+            margin: 0;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 155%;
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        .member-box {
+            padding: 8%;
+            color: var(--dark);
+            background: var(--white);
+            border: 0.1rem solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 1.4vh 4vh rgba(0, 0, 0, 0.18);
+            border-radius: 0.3%;
+        }
+
+        .member-box strong {
+            display: block;
+            margin-bottom: 4%;
+            font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+            font-weight: 900;
+        }
+
+        .member-box span {
+            font-size: clamp(0.8rem, 1.5vw, 0.9rem);
+        }
+
+        .footer {
+            width: 100%;
+            padding: 4% 5%;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 5%;
+            color: var(--white);
+            background:
+                linear-gradient(90deg, var(--dark), #2a1b1d 52%, var(--dark));
+            flex-wrap: wrap;
+        }
+
+        .footer strong {
+            font-size: clamp(1rem, 2vw, 1.3rem);
+            font-weight: 900;
+        }
+
+        .footer p {
+            margin: 1% 0 0;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: clamp(0.8rem, 1.5vw, 0.95rem);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 0.6rem;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--soft);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--line);
+            border-radius: 999%;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--muted);
+        }
+
+        @media (max-width: 70em) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand {
+                width: 14%;
+            }
+
+            .nav-links,
+            .cart-summary,
+            .filters,
+            .category-panel {
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .hero {
+                grid-template-columns: 100%;
+                min-height: auto;
+            }
+
+            .hero p {
+                width: 100%;
+            }
+
+            .store-layout {
+                flex-direction: column;
+            }
+
+            .products,
+            .sidebar {
+                width: 100%;
+            }
+
+            .sidebar {
+                position: static;
+                margin-top: 3%;
+                max-height: none;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 3%;
+            }
+
+            .service-strip,
+            .membership {
+                grid-template-columns: 100%;
+            }
+
+            .service-item {
+                border-right: 0;
+                border-bottom: 0.1rem solid var(--line);
+            }
+
+            .service-item:last-child {
+                border-bottom: 0;
+            }
+
+            .cart-item {
+                grid-template-columns: 100%;
+            }
+        }
+
+        @media (max-width: 44em) {
+            .page {
+                width: 96%;
+            }
+
+            .top-banner {
+                padding: 1.5% 3%;
+                font-size: 0.75rem;
+            }
+
+            .navbar {
+                padding: 1.5% 3%;
+                gap: 1.5%;
+            }
+
+            .brand {
+                width: 18%;
+            }
+
+            .nav-links,
+            .cart-summary {
+                gap: 2%;
+                padding: 1% 0;
+            }
+
+            .hero-copy,
+            .hero-visual {
+                padding: 6% 4%;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+                margin: 2% 0 1.5%;
+            }
+
+            .hero p {
+                font-size: 0.9rem;
+                margin: 0 0 3%;
+                width: 100%;
+            }
+
+            .hero-actions {
+                gap: 2%;
+            }
+
+            .primary-btn,
+            .secondary-btn {
+                padding: 2.5% 4%;
+            }
+
+            .hero-visual,
+            .product-grid {
+                grid-template-columns: 100%;
+                gap: 2%;
+            }
+
+            .look-card:nth-child(2) {
+                margin: 0;
+            }
+
+            .category-panel {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filters {
+                width: 100%;
+                justify-content: flex-start;
+                gap: 1.5%;
+            }
+
+            .filter-btn {
+                padding: 2% 3.5%;
+            }
+
+            .cart-item {
+                gap: 2%;
+            }
+
+            .qty-box {
+                gap: 1.5%;
+            }
+
+            .membership {
+                grid-template-columns: 100%;
+                gap: 4%;
+            }
+
+            .footer {
+                gap: 3%;
+            }
+        }
+
+        @media (max-width: 28em) {
+            html {
+                font-size: 14px;
+            }
+
+            .top-banner {
+                padding: 2% 2%;
+                font-size: 0.65rem;
+            }
+
+            .navbar {
+                padding: 2% 3%;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .brand {
+                font-size: 0.95rem;
+                width: 16%;
+            }
+
+            .nav-links {
+                gap: 2%;
+                font-size: 0.7rem;
+            }
+
+            .nav-links a {
+                padding: 0.5% 0;
+            }
+
+            .page {
+                width: 96%;
+                padding-top: 2%;
+            }
+
+            .hero {
+                padding: 0;
+            }
+
+            .hero-copy {
+                padding: 6% 4%;
+            }
+
+            .hero h1 {
+                font-size: 1.3rem;
+                line-height: 95%;
+            }
+
+            .hero-visual {
+                padding: 4%;
+            }
+
+            .look-card {
+                padding: 5%;
+            }
+
+            .category-panel {
+                padding: 2% 0;
+            }
+
+            .product-grid {
+                gap: 1.5%;
+            }
+
+            .product-card {
+                padding: 4%;
+                gap: 2%;
+            }
+
+            .option-row {
+                grid-template-columns: 100%;
+            }
+
+            .sidebar {
+                gap: 1.5%;
+            }
+
+            .panel {
+                padding: 4%;
+            }
+
+            .cart-list {
+                max-height: 300px;
+            }
+
+            .form-row {
+                margin-bottom: 3%;
+            }
+
+            .service-strip {
+                grid-template-columns: 100%;
+            }
+
+            .service-item {
+                padding: 5%;
+                border-right: 0;
+                border-bottom: 0.1rem solid var(--line);
+            }
+
+            .service-item:last-child {
+                border-bottom: 0;
+            }
+
+            .membership {
+                padding: 4%;
+                gap: 3%;
+            }
+
+            .footer {
+                flex-direction: column;
+                gap: 2%;
+                padding: 3% 4%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-banner">Limited offer: gratis ongkir untuk belanja LifeWear di atas Rp 700.000</div>
+
+    <header class="navbar">
+        <div class="brand" aria-label="Uniqlo Store">UNI<br>QLO</div>
+        <nav class="nav-links" aria-label="Navigasi toko">
+            <a href="#produk">Women</a>
+            <a href="#produk">Men</a>
+            <a href="#produk">Kids</a>
+            <a href="#checkout">Checkout</a>
+        </nav>
+        <div class="cart-summary">Bag: <span id="cartCount">0</span> item</div>
+    </header>
+
+    <main class="page">
+        <section class="hero" aria-label="Promo utama">
+            <div class="hero-copy">
+                <span class="eyebrow" id="heroLabel">LifeWear Collection</span>
+                <h1 id="heroTitle">Simple Made Better</h1>
+                <p id="heroText">Koleksi basic premium untuk aktivitas harian: ringan, rapi, nyaman, dan mudah dipadukan.</p>
+                <div class="hero-actions">
+                    <button class="primary-btn" type="button" id="shopNowBtn">Shop Now</button>
+                    <button class="secondary-btn" type="button" id="nextSlideBtn">Next Look</button>
+                </div>
+                <div class="hero-dots" aria-hidden="true">
+                    <span class="dot active"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <article class="look-card">
+                    <div>
+                        <p class="look-title">AIRism Cotton Oversized Tee</p>
+                        <p class="look-price">Rp 249.000</p>
+                    </div>
+                    <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="Ilustrasi kaos">
+                        <path d="M72 38 L95 26 H125 L148 38 L190 64 L168 102 L151 94 L151 188 H69 L69 94 L52 102 L30 64 Z" fill="#ffffff" stroke="#161616" stroke-width="3"/>
+                        <path d="M95 26 C98 43 122 43 125 26" fill="none" stroke="#161616" stroke-width="3"/>
+                        <path d="M73 70 H147" stroke="#e60012" stroke-width="8"/>
+                        <path d="M73 88 H147" stroke="#161616" stroke-width="8"/>
+                    </svg>
+                    <span>Neutral palette</span>
+                </article>
+                <article class="look-card">
+                    <div>
+                        <p class="look-title">Smart Ankle Pants</p>
+                        <p class="look-price">Rp 599.000</p>
+                    </div>
+                    <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="Ilustrasi celana">
+                        <path d="M74 30 H146 L157 190 H122 L110 86 L98 190 H63 Z" fill="#1f2937" stroke="#161616" stroke-width="3"/>
+                        <path d="M78 46 H142" stroke="#ffffff" stroke-width="4"/>
+                        <path d="M110 86 L110 190" stroke="#ffffff" stroke-width="3"/>
+                    </svg>
+                    <span>Office ready</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="service-strip" aria-label="Layanan toko">
+            <div class="service-item">
+                <strong>Click & Collect</strong>
+                <span>Ambil pesanan langsung di toko pilihan.</span>
+            </div>
+            <div class="service-item">
+                <strong>Easy Return</strong>
+                <span>Tukar ukuran bila produk belum sesuai.</span>
+            </div>
+            <div class="service-item">
+                <strong>Member Deal</strong>
+                <span>Diskon tambahan untuk member LifeWear.</span>
+            </div>
+            <div class="service-item">
+                <strong>Daily Basic</strong>
+                <span>Produk nyaman untuk rutinitas setiap hari.</span>
+            </div>
+        </section>
+
+        <section class="category-panel" id="produk">
+            <div>
+                <h2>New Arrivals</h2>
+                <p id="productInfo">6 produk tersedia</p>
+            </div>
+            <div class="filters" aria-label="Filter kategori">
+                <button class="filter-btn active" type="button" data-category="all">All</button>
+                <button class="filter-btn" type="button" data-category="Tops">Tops</button>
+                <button class="filter-btn" type="button" data-category="Bottoms">Bottoms</button>
+                <button class="filter-btn" type="button" data-category="Outerwear">Outerwear</button>
+                <button class="filter-btn" type="button" data-category="Accessories">Accessories</button>
+            </div>
+        </section>
+
+        <section class="store-layout">
+            <div class="products">
+                <div class="product-grid" id="productGrid"></div>
+            </div>
+
+            <aside class="sidebar" id="checkout">
+                <section class="panel">
+                    <h2>Shopping Bag</h2>
+                    <div class="cart-list" id="cartList">
+                        <p class="cart-empty">Belum ada produk di bag.</p>
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <strong id="subtotalText">Rp 0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Diskon</span>
+                        <strong id="discountText">Rp 0</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Ongkir</span>
+                        <strong id="shippingText">Rp 0</strong>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total</span>
+                        <strong id="totalText">Rp 0</strong>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h3>Order Process</h3>
+                    <form id="checkoutForm">
+                        <div class="form-row">
+                            <label for="customerName">Nama Pembeli</label>
+                            <input type="text" id="customerName" placeholder="Nama lengkap" required>
+                        </div>
+                        <div class="form-row">
+                            <label for="memberType">Tipe Pembeli</label>
+                            <select id="memberType">
+                                <option value="guest">Guest</option>
+                                <option value="member">LifeWear Member</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="deliveryType">Pengiriman</label>
+                            <select id="deliveryType">
+                                <option value="delivery">Home Delivery</option>
+                                <option value="pickup">Click & Collect</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label for="promoCode">Kode Promo</label>
+                            <input type="text" id="promoCode" placeholder="Contoh: AIRISM10">
+                        </div>
+                        <button class="checkout-btn" type="submit">Process Order</button>
+                    </form>
+                    <p class="status" id="orderStatus"></p>
+                </section>
+            </aside>
+        </section>
+
+        <section class="membership">
+            <div>
+                <h2>LifeWear Member Benefits</h2>
+                <p>Member mendapat diskon otomatis, riwayat belanja, dan rekomendasi produk sesuai kebutuhan harian.</p>
+            </div>
+            <div class="member-box">
+                <strong>Promo aktif</strong>
+                <span>Gunakan kode AIRISM10 untuk potongan tambahan pada checkout.</span>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div>
+            <strong>UNIQLO LifeWear Store</strong>
+            <p>Made for all. Clean, simple, and everyday ready.</p>
+        </div>
+        <p>Women, Men, Kids, Baby</p>
+    </footer>
+
+    <script>
+        /**
+         * Uniqlo LifeWear Store - E-commerce Application
+         * Fitur: Katalog produk, keranjang belanja, member benefits, checkout
+         */
+
+        // Data produk Uniqlo
+        const products = [
+            {
+                id: 1,
+                name: "AIRism Cotton Tee",
+                category: "Tops",
+                price: 249000,
+                stock: 18,
+                color: "#ffffff",
+                accent: "#e60012",
+                desc: "Kaos oversized lembut dengan sirkulasi udara nyaman.",
+                type: "shirt"
+            },
+            {
+                id: 2,
+                name: "Premium Linen Shirt",
+                category: "Tops",
+                price: 499000,
+                stock: 12,
+                color: "#dbeafe",
+                accent: "#1d4ed8",
+                desc: "Kemeja linen ringan untuk tampilan rapi dan santai.",
+                type: "shirt"
+            },
+            {
+                id: 3,
+                name: "Smart Ankle Pants",
+                category: "Bottoms",
+                price: 599000,
+                stock: 10,
+                color: "#1f2937",
+                accent: "#ffffff",
+                desc: "Celana slim clean untuk kantor, kuliah, dan jalan.",
+                type: "pants"
+            },
+            {
+                id: 4,
+                name: "Wide Straight Jeans",
+                category: "Bottoms",
+                price: 699000,
+                stock: 9,
+                color: "#334155",
+                accent: "#93c5fd",
+                desc: "Jeans potongan lurus dengan bahan kuat dan nyaman.",
+                type: "pants"
+            },
+            {
+                id: 5,
+                name: "Pocketable Parka",
+                category: "Outerwear",
+                price: 799000,
+                stock: 7,
+                color: "#dc2626",
+                accent: "#ffffff",
+                desc: "Jaket ringan yang mudah dilipat untuk cuaca berubah.",
+                type: "jacket"
+            },
+            {
+                id: 6,
+                name: "Round Mini Bag",
+                category: "Accessories",
+                price: 299000,
+                stock: 16,
+                color: "#f5f5f4",
+                accent: "#161616",
+                desc: "Tas kecil minimalis untuk kebutuhan harian.",
+                type: "bag"
+            }
+        ];
+
+        // Data slide hero carousel
+        const slides = [
+            {
+                label: "LifeWear Collection",
+                title: "Simple Made Better",
+                text: "Koleksi basic premium untuk aktivitas harian: ringan, rapi, nyaman, dan mudah dipadukan."
+            },
+            {
+                label: "AIRism Series",
+                title: "Stay Fresh Longer",
+                text: "Material lembut dan breathable untuk cuaca panas, perjalanan, dan kegiatan kampus."
+            },
+            {
+                label: "Smart Casual",
+                title: "Ready From Day To Night",
+                text: "Padukan kemeja linen, ankle pants, dan tas mini untuk tampilan bersih sepanjang hari."
+            }
+        ];
+
+        // Format currency
+        const rupiah = new Intl.NumberFormat("id-ID", {
+            style: "currency",
+            currency: "IDR",
+            maximumFractionDigits: 0
+        });
+
+        // Application state
+        const state = {
+            category: "all",
+            cart: [],
+            slideIndex: 0,
+            isMember: false,
+            delivery: "delivery",
+            promo: "",
+            autoSlideTimer: null
+        };
+
+        // DOM Elements
+        const productGrid = document.getElementById("productGrid");
+        const productInfo = document.getElementById("productInfo");
+        const cartList = document.getElementById("cartList");
+        const cartCount = document.getElementById("cartCount");
+        const subtotalText = document.getElementById("subtotalText");
+        const discountText = document.getElementById("discountText");
+        const shippingText = document.getElementById("shippingText");
+        const totalText = document.getElementById("totalText");
+        const memberType = document.getElementById("memberType");
+        const deliveryType = document.getElementById("deliveryType");
+        const promoCode = document.getElementById("promoCode");
+        const checkoutForm = document.getElementById("checkoutForm");
+        const orderStatus = document.getElementById("orderStatus");
+        const heroLabel = document.getElementById("heroLabel");
+        const heroTitle = document.getElementById("heroTitle");
+        const heroText = document.getElementById("heroText");
+        const nextSlideBtn = document.getElementById("nextSlideBtn");
+        const shopNowBtn = document.getElementById("shopNowBtn");
+        const dots = document.querySelectorAll(".dot");
+
+        /**
+         * Buat SVG ilustrasi produk berdasarkan tipe
+         */
+        function productVisual(product) {
+            if (product.type === "pants") {
+                return `
+                    <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="${product.name}">
+                        <path d="M74 30 H146 L157 190 H122 L110 88 L98 190 H63 Z" fill="${product.color}" stroke="#161616" stroke-width="3"/>
+                        <path d="M78 48 H142" stroke="${product.accent}" stroke-width="5"/>
+                        <path d="M110 88 L110 188" stroke="${product.accent}" stroke-width="3"/>
+                    </svg>
+                `;
+            }
+
+            if (product.type === "jacket") {
+                return `
+                    <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="${product.name}">
+                        <path d="M66 38 L94 26 H126 L154 38 L188 72 L166 104 L153 94 V190 H67 V94 L54 104 L32 72 Z" fill="${product.color}" stroke="#161616" stroke-width="3"/>
+                        <path d="M110 31 V190" stroke="${product.accent}" stroke-width="4"/>
+                        <path d="M83 92 H101 M119 92 H137" stroke="${product.accent}" stroke-width="5"/>
+                    </svg>
+                `;
+            }
+
+            if (product.type === "bag") {
+                return `
+                    <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="${product.name}">
+                        <path d="M62 92 C62 61 83 42 110 42 C137 42 158 61 158 92" fill="none" stroke="#161616" stroke-width="8"/>
+                        <path d="M50 88 H170 L158 184 H62 Z" fill="${product.color}" stroke="#161616" stroke-width="3"/>
+                        <path d="M72 115 H148" stroke="${product.accent}" stroke-width="5"/>
+                    </svg>
+                `;
+            }
+
+            return `
+                <svg class="clothes-svg" viewBox="0 0 220 220" role="img" aria-label="${product.name}">
+                    <path d="M72 38 L95 26 H125 L148 38 L190 64 L168 102 L151 94 L151 188 H69 L69 94 L52 102 L30 64 Z" fill="${product.color}" stroke="#161616" stroke-width="3"/>
+                    <path d="M95 26 C98 43 122 43 125 26" fill="none" stroke="#161616" stroke-width="3"/>
+                    <path d="M74 78 H146" stroke="${product.accent}" stroke-width="7"/>
+                </svg>
+            `;
+        }
+
+        /**
+         * Render grid produk berdasarkan filter kategori
+         */
+        function renderProducts() {
+            const visible = products.filter((product) => state.category === "all" || product.category === state.category);
+            productInfo.textContent = `${visible.length} produk tersedia`;
+
+            productGrid.innerHTML = visible.map((product) => `
+                <article class="product-card" data-product-id="${product.id}">
+                    <div class="product-visual">${productVisual(product)}</div>
+                    <span class="tag">${product.category}</span>
+                    <h3>${product.name}</h3>
+                    <p>${product.desc}</p>
+                    <div class="option-row">
+                        <select aria-label="Pilih ukuran ${product.name}" data-size="${product.id}" class="size-select">
+                            <option value="">Ukuran</option>
+                            <option value="XS">XS</option>
+                            <option value="S">S</option>
+                            <option value="M" selected>M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                        </select>
+                        <select aria-label="Pilih warna ${product.name}" data-color="${product.id}" class="color-select">
+                            <option value="">Warna</option>
+                            <option value="Natural" selected>Natural</option>
+                            <option value="Black">Black</option>
+                            <option value="Navy">Navy</option>
+                            <option value="Red">Red</option>
+                            <option value="White">White</option>
+                        </select>
+                    </div>
+                    <div class="product-row">
+                        <span class="price">${rupiah.format(product.price)}</span>
+                        <span>Stok ${product.stock}</span>
+                    </div>
+                    <button class="add-btn" type="button" data-add="${product.id}" 
+                            aria-label="Tambah ${product.name} ke bag">
+                        Add To Bag
+                    </button>
+                </article>
+            `).join("");
+        }
+
+        /**
+         * Ambil nilai option yang dipilih
+         */
+        function getSelectedOption(productId, key) {
+            const option = document.querySelector(`[data-${key}="${productId}"]`);
+            return option ? option.value : "";
+        }
+
+        /**
+         * Tambah produk ke keranjang
+         */
+        function addToCart(productId) {
+            const product = products.find((item) => item.id === productId);
+            const size = getSelectedOption(productId, "size");
+            const color = getSelectedOption(productId, "color");
+
+            if (!size || !color) {
+                showStatus("Pilih ukuran dan warna terlebih dahulu.", "error");
+                return;
+            }
+
+            const cartKey = `${productId}-${size}-${color}`;
+            const existing = state.cart.find((item) => item.key === cartKey);
+
+            if (existing) {
+                if (existing.qty < product.stock) {
+                    existing.qty += 1;
+                    showStatus(`${product.name} jumlahnya ditambah.`);
+                } else {
+                    showStatus(`Stok ${product.name} ukuran ${size} hanya tersisa ${product.stock}.`, "error");
+                }
+            } else {
+                state.cart.push({ key: cartKey, id: productId, size, color, qty: 1 });
+                showStatus(`✓ ${product.name} ukuran ${size} warna ${color} masuk ke bag.`);
+            }
+
+            renderCart();
+        }
+
+        /**
+         * Update quantity produk di keranjang
+         */
+        function updateQuantity(key, action) {
+            const item = state.cart.find((cartItem) => cartItem.key === key);
+            if (!item) return;
+
+            const product = products.find((productItem) => productItem.id === item.id);
+
+            if (action === "plus" && item.qty < product.stock) {
+                item.qty += 1;
+            }
+
+            if (action === "minus") {
+                item.qty -= 1;
+            }
+
+            state.cart = state.cart.filter((cartItem) => cartItem.qty > 0);
+            renderCart();
+        }
+
+        /**
+         * Hapus item dari keranjang
+         */
+        function removeItem(key) {
+            const item = state.cart.find((cartItem) => cartItem.key === key);
+            const product = products.find((productItem) => productItem.id === item.id);
+            state.cart = state.cart.filter((item) => item.key !== key);
+            showStatus(`${product.name} dihapus dari bag.`);
+            renderCart();
+        }
+
+        /**
+         * Hitung total keranjang dengan diskon dan ongkir
+         */
+        function calculateCart() {
+            const subtotal = state.cart.reduce((total, item) => {
+                const product = products.find((productItem) => productItem.id === item.id);
+                return total + product.price * item.qty;
+            }, 0);
+
+            const memberDiscount = state.isMember ? subtotal * 0.08 : 0;
+            const promoDiscount = state.promo.toUpperCase() === "AIRISM10" ? subtotal * 0.1 : 0;
+            const shipping = state.delivery === "pickup" || subtotal === 0 || subtotal >= 700000 ? 0 : 35000;
+            const discount = memberDiscount + promoDiscount;
+            const total = Math.max(subtotal - discount + shipping, 0);
+
+            return { subtotal, discount, shipping, total };
+        }
+
+        /**
+         * Render keranjang belanja
+         */
+        function renderCart() {
+            const totalQty = state.cart.reduce((total, item) => total + item.qty, 0);
+            const summary = calculateCart();
+
+            cartCount.textContent = totalQty;
+            subtotalText.textContent = rupiah.format(summary.subtotal);
+            discountText.textContent = rupiah.format(summary.discount);
+            shippingText.textContent = rupiah.format(summary.shipping);
+            totalText.textContent = rupiah.format(summary.total);
+
+            if (state.cart.length === 0) {
+                cartList.innerHTML = `<p class="cart-empty">Belum ada produk di bag. Mulai belanja sekarang!</p>`;
+                return;
+            }
+
+            cartList.innerHTML = state.cart.map((item) => {
+                const product = products.find((productItem) => productItem.id === item.id);
+                if (!product) return "";
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <p class="cart-name">${product.name}</p>
+                            <p class="cart-small">${item.size} / ${item.color}<br>${rupiah.format(product.price)}</p>
+                        </div>
+                        <div class="qty-box">
+                            <button class="qty-btn" type="button" data-qty="minus" data-key="${item.key}" 
+                                    aria-label="Kurangi quantity">−</button>
+                            <strong>${item.qty}</strong>
+                            <button class="qty-btn" type="button" data-qty="plus" data-key="${item.key}" 
+                                    aria-label="Tambah quantity">+</button>
+                        </div>
+                        <button class="remove-btn" type="button" data-remove="${item.key}" 
+                                aria-label="Hapus dari bag">Remove</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        /**
+         * Render slide hero carousel
+         */
+        function renderSlide() {
+            const slide = slides[state.slideIndex];
+            if (!slide) return;
+
+            heroLabel.textContent = slide.label;
+            heroTitle.textContent = slide.title;
+            heroText.textContent = slide.text;
+
+            dots.forEach((dot, index) => {
+                dot.classList.toggle("active", index === state.slideIndex);
+            });
+        }
+
+        /**
+         * Ke slide berikutnya
+         */
+        function nextSlide() {
+            state.slideIndex = (state.slideIndex + 1) % slides.length;
+            renderSlide();
+        }
+
+        /**
+         * Tampilkan pesan status
+         */
+        function showStatus(message, type = "success") {
+            orderStatus.textContent = message;
+            orderStatus.classList.remove("error");
+            if (type === "error") {
+                orderStatus.classList.add("error");
+            }
+        }
+
+        /**
+         * Start auto-slide carousel
+         */
+        function startAutoSlide() {
+            if (state.autoSlideTimer) clearInterval(state.autoSlideTimer);
+            state.autoSlideTimer = setInterval(nextSlide, 5000);
+        }
+
+        // Event Listeners - Filter
+        document.querySelectorAll(".filter-btn").forEach((button) => {
+            button.addEventListener("click", () => {
+                state.category = button.dataset.category;
+                document.querySelectorAll(".filter-btn").forEach((item) => item.classList.remove("active"));
+                button.classList.add("active");
+                renderProducts();
+            });
+        });
+
+        // Event Listeners - Add to Cart
+        productGrid.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-add]");
+            if (button) {
+                addToCart(Number(button.dataset.add));
+            }
+        });
+
+        // Event Listeners - Cart Management
+        cartList.addEventListener("click", (event) => {
+            const quantityButton = event.target.closest("[data-qty]");
+            const removeButton = event.target.closest("[data-remove]");
+
+            if (quantityButton) {
+                updateQuantity(quantityButton.dataset.key, quantityButton.dataset.qty);
+            }
+
+            if (removeButton) {
+                removeItem(removeButton.dataset.remove);
+            }
+        });
+
+        // Event Listeners - Member Type
+        memberType.addEventListener("change", () => {
+            state.isMember = memberType.value === "member";
+            if (state.isMember) {
+                showStatus("✓ LifeWear Member aktif! Dapatkan diskon 8% otomatis.");
+            } else {
+                showStatus("Checkout sebagai guest.");
+            }
+            renderCart();
+        });
+
+        // Event Listeners - Delivery Type
+        deliveryType.addEventListener("change", () => {
+            state.delivery = deliveryType.value;
+            if (state.delivery === "pickup") {
+                showStatus("✓ Click & Collect dipilih. Ongkir menjadi gratis.");
+            } else {
+                showStatus("Home Delivery dipilih.");
+            }
+            renderCart();
+        });
+
+        // Event Listeners - Promo Code
+        promoCode.addEventListener("input", () => {
+            state.promo = promoCode.value.trim();
+            if (state.promo.toUpperCase() === "AIRISM10") {
+                showStatus("✓ Kode AIRISM10 berhasil! Dapatkan diskon tambahan 10%.");
+            }
+            renderCart();
+        });
+
+        // Event Listeners - Checkout Form
+        checkoutForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const customerName = document.getElementById("customerName").value.trim();
+            const summary = calculateCart();
+
+            if (!customerName) {
+                showStatus("Masukkan nama pembeli terlebih dahulu.", "error");
+                return;
+            }
+
+            if (state.cart.length === 0) {
+                showStatus("Tambahkan produk sebelum memproses pesanan.", "error");
+                return;
+            }
+
+            // Simulasi proses checkout
+            const processingText = "Memproses pesanan...";
+            showStatus(processingText);
+            
+            setTimeout(() => {
+                showStatus(
+                    `✓ Pesanan ${customerName} berhasil diproses!\nTotal: ${rupiah.format(summary.total)}\nTerima kasih telah berbelanja di Uniqlo!`
+                );
+                
+                // Reset after checkout
+                setTimeout(() => {
+                    checkoutForm.reset();
+                    state.cart = [];
+                    state.isMember = false;
+                    state.promo = "";
+                    state.delivery = "delivery";
+                    memberType.value = "guest";
+                    deliveryType.value = "delivery";
+                    renderCart();
+                    orderStatus.textContent = "";
+                }, 2000);
+            }, 1500);
+        });
+
+        // Event Listeners - Hero Section
+        nextSlideBtn.addEventListener("click", () => {
+            nextSlide();
+            startAutoSlide();
+        });
+
+        shopNowBtn.addEventListener("click", () => {
+            document.getElementById("produk").scrollIntoView({ behavior: "smooth" });
+        });
+
+        // Click dots to navigate
+        dots.forEach((dot, index) => {
+            dot.addEventListener("click", () => {
+                state.slideIndex = index;
+                renderSlide();
+                startAutoSlide();
+            });
+        });
+
+        // Initialize
+        function initialize() {
+            renderProducts();
+            renderCart();
+            renderSlide();
+            startAutoSlide();
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initialize);
+        } else {
+            initialize();
+        }
+
+        // Cleanup
+        window.addEventListener("beforeunload", () => {
+            if (state.autoSlideTimer) clearInterval(state.autoSlideTimer);
+        });
+    </script>
+</body>
+</html>
